@@ -2,6 +2,7 @@
 <html lang="zh-Hant"><head><meta charset="utf-8">
 <title>206B 旋塞閥動畫</title>
 <meta name="claude:search" content="206B 旋塞閥的互動 3D 動畫。水槽的水經過旋塞閥流到水桶，把手轉 90 度就能開關，中間角度可以調節流量。可以剖開看旋塞的流道、調整把手角度和水位，也可以單獨顯示每個零件。plug valve cock 3D animation。">
+<script>try{if(!JSON.parse(sessionStorage.getItem("mech")).t)throw 0}catch(e){location.replace("index.html#206");document.write("<plaintext hidden>")}</script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#eceeea,#14181a);--panel:light-dark(#ffffff,#1d2326);--ink:light-dark(#14201f,#eef2f0);--mut:light-dark(#50605e,#a3b1ae);--line:light-dark(#cfd6d2,#364044);--in:light-dark(#1266b8,#5fb0ff);--out:light-dark(#c24a00,#ff8f3d)}
@@ -1904,22 +1905,33 @@ mech({name:'旋塞閥',reach:400,center:[-60,40,0],capSize:240,hatch:3.2,
 </script>
 <script>window.STAT="https://script.google.com/macros/s/AKfycbxJel0wBAokzAPd3H5jQygTiKd-40KXWWigZ7nPIzM3C-6OXE0r8k8mAsSzx3X6tJrf/exec"</script>
 <script>
-// 使用統計:只有 site.py 做的網站版會帶這支。只記次數,不記任何個人資料。window.STAT 是 Google Apps Script 的網址
+// 操作歷程:只有 site.py 做的網站版會帶。登入資料由 index.html 放在 sessionStorage 的 mech(只有代碼,沒有學號)
 {
-const Q=document.title.slice(0,3),URL_=window.STAT,box=new Map(),REG={view:'切換分頁',chap:'動作原理段落',asms:'組裝步驟',mode:'顯示方式',inp:'輸入值'};
-const add=(k,ok,first)=>{const s=JSON.stringify(k),o=box.get(s)||{k,n:0,f:0,ok};o.n++;if(first)o.f++;box.set(s,o)};
-const tab=()=>document.querySelector('#view [aria-pressed=true]')?.textContent||'動作原理',region=e=>{for(const i in REG)if(e.closest('#'+i))return REG[i];return tab()};
-const name=e=>(e.getAttribute('aria-label')||e.textContent).trim();
+const Q=document.title.slice(0,3),K='mech',$=i=>document.getElementById(i),get=()=>{try{return JSON.parse(sessionStorage.getItem(K))}catch{return null}},put=m=>{try{sessionStorage.setItem(K,JSON.stringify(m))}catch{}};
+const off=()=>get()?.role!=='student',dev=matchMedia('(pointer:coarse)').matches?(Math.min(screen.width,screen.height)<600?'手機':'平板'):'電腦';
+const tab=()=>document.querySelector('#view [aria-pressed=true]')?.textContent||'動作原理',name=e=>(e.getAttribute('aria-label')||e.textContent).trim();
+// 一筆=[時間,順序,經過秒數,題號,分頁,動作,內容,細節,答對,用時秒,第幾次];nth 為 true 時計算同一內容第幾次
+function add(act,what='',o={}){const m=get();if(!m||m.role!=='student')return;const now=Date.now();let n='';if(o.nth){const k=Q+act+what;n=m.n[k]=(m.n[k]||0)+1}m.seq++;m.q.push([now,m.seq,Math.round((now-m.start)/100)/10,Q,o.tab||tab(),act,what,o.d??'',o.ok??null,o.s??'',n]);if(m.q.length>1500)m.q.splice(0,m.q.length-1500);put(m)}
 let busy=false;
-function send(){if(!URL_||busy||!box.size)return;const L=[...box.values()].slice(0,100);for(const o of L)box.delete(JSON.stringify(o.k));busy=true;
- fetch(URL_,{method:'POST',mode:'no-cors',credentials:'omit',keepalive:true,body:JSON.stringify({q:Q,e:L})}).catch(()=>{for(const o of L){const s=JSON.stringify(o.k),p=box.get(s);if(p){p.n+=o.n;p.f+=o.f}else box.set(s,o)}}).finally(()=>{busy=false})}
-addEventListener('click',ev=>{if(!ev.isTrusted)return;const b=ev.target.closest?.('button');if(!b)return;
- if(b.closest('#quiz')&&b.dataset.a!==undefined){const z=document.getElementById('quiz'),q=z.querySelector('p').textContent,first=!z.querySelector('.y,.n'),a=name(b);setTimeout(()=>add(['a',q,a],b.classList.contains('y'),first));return}
- add(['b',b.closest('#quiz')?'想一想':b.closest('#leg')?'零件顯示':region(b),name(b)])},true);
-addEventListener('change',ev=>{if(!ev.isTrusted)return;const e=ev.target,l=e.labels?.[0];if(e.type==='checkbox')add(['b','零件顯示',(e.checked?'顯示 ':'隱藏 ')+(l?l.textContent.trim():e.id)]);
- else if(e.matches('input')){const t={scrub:'動作時間軸',ascr:'組裝時間軸',rpm:'馬達轉速',tn:'輸入扭力',tq:'輸入扭力'}[e.id]||(l?l.textContent.trim():e.getAttribute('aria-label')||e.id);add(['b','輸入值','調整 '+t])}},true);
-add(['o']);setTimeout(send,3000);setInterval(send,15000);addEventListener('pagehide',send);document.addEventListener('visibilitychange',()=>{if(document.hidden)send()});
-document.querySelector('aside').insertAdjacentHTML('beforeend','<p class="mut">本頁會統計按鈕和答案被點選的次數，不記錄姓名或其他個人資料。</p>');
+async function send(last){const m=get();if(!m||m.role!=='student'||!m.q.length||(busy&&!last))return;const e=m.q.splice(0,200);put(m);busy=true;const back=()=>{const x=get();if(x&&x.s===m.s){x.q=e.concat(x.q);put(x)}};
+ try{const r=await fetch(window.STAT,{method:'POST',credentials:'omit',keepalive:!!last,body:JSON.stringify({a:'log',t:m.t,s:m.s,dev,e})});const j=await r.json();if(j.busy)back()}catch{if(!last)back()}busy=false}
+let t0=0;const quiz=$('quiz');new IntersectionObserver(x=>{if(x[0].isIntersecting&&!t0)t0=Date.now()},{threshold:.4}).observe(quiz);
+document.addEventListener('click',ev=>{if(!ev.isTrusted)return;const b=ev.target.closest?.('button');if(!b)return;const was=tab(),l=name(b),A=(a,w,o)=>add(a,w,{tab:was,...o});
+ if(b.closest('#quiz')){if(b.dataset.a===undefined){A('想一想',l);t0=Date.now();return}const q=quiz.querySelector('p').textContent,s=t0?Math.round((Date.now()-t0)/100)/10:'';setTimeout(()=>A('作答',q,{d:l,ok:b.classList.contains('y'),s,nth:true}));return}
+ if(b.closest('#view'))A('切換分頁',l,{nth:true});else if(b.closest('#chap'))A('看段落',l,{nth:true});else if(b.closest('#asms'))A('看組裝步驟',l,{nth:true});
+ else if(b.id==='arev')A('倒轉',$('at').textContent,{nth:true});else if(b.closest('#mode'))A(/剖/.test(l)?'剖切':'顯示方式',l,{nth:true});else if(b.dataset.only)A('只看零件',l.replace(/^只看/,''));else A('按鈕',l,{nth:true})},true);
+document.addEventListener('change',ev=>{if(!ev.isTrusted)return;const e=ev.target;if(e.type==='checkbox')add(e.checked?'顯示零件':'隱藏零件',e.labels?.[0]?.textContent.trim()||e.id);else if(e.matches('input')){const w={scrub:'動作時間軸',ascr:'組裝時間軸',rpm:'馬達轉速',tn:'輸入扭力',tq:'輸入扭力'}[e.id]||e.labels?.[0]?.textContent.trim()||e.id;add(/時間軸/.test(w)?'拖時間軸':'調整輸入值',w,{d:e.value})}},true);
+// 旋轉角度用拖曳距離換算,和 OrbitControls 相同:拖過一個畫面高度是 360 度
+const P=new Map();let g=null,wt=0,wn=0,wv='';const st=$('stage');
+st.addEventListener('pointerdown',e=>{if(!e.isTrusted||e.target.closest('button'))return;P.set(e.pointerId,[e.clientX,e.clientY]);if(!g)g={t:Date.now(),d:0,n:1,b:e.button};g.n=Math.max(g.n,P.size)},true);
+addEventListener('pointermove',e=>{const p=P.get(e.pointerId);if(!p||!g)return;g.d+=Math.hypot(e.clientX-p[0],e.clientY-p[1]);P.set(e.pointerId,[e.clientX,e.clientY])},true);
+const up=e=>{if(!P.delete(e.pointerId)||P.size||!g)return;const x=g;g=null;if(x.d<6)return;const s=Math.round((Date.now()-x.t)/100)/10,draw=/圖$/.test(tab());add(x.n>1?'縮放':draw||x.b===2?'平移':'旋轉',draw?'圖面':'模型',{s,d:x.n>1||draw||x.b===2?'':Math.round(x.d/st.clientHeight*360)+' 度'})};
+addEventListener('pointerup',up,true);addEventListener('pointercancel',up,true);
+st.addEventListener('wheel',e=>{if(!e.isTrusted)return;if(!wn){wn=Date.now();wv=tab()}clearTimeout(wt);wt=setTimeout(()=>{add('縮放',/圖$/.test(wv)?'圖面':'模型',{tab:wv,s:Math.round((Date.now()-wn)/100)/10});wn=0},700)},{passive:true,capture:true});
+add('開啟',document.title.slice(5),{nth:true});let gone=false;const leave=()=>{if(gone)return;gone=true;add('離開畫面');send(true)},back=()=>{if(gone){gone=false;add('回到畫面')}};
+document.addEventListener('visibilitychange',()=>document.hidden?leave():back());addEventListener('pagehide',leave);addEventListener('pageshow',e=>{if(e.persisted){if(!get())location.reload();else back()}});
+const tick=()=>{send();setTimeout(tick,25000+Math.random()*10000)};setTimeout(tick,4000+Math.random()*6000);
+const m=get(),box=document.createElement('div');box.className='row';box.style.alignItems='center';box.innerHTML='<a href="index.html" style="color:inherit">回題目選單</a><span class="mut" style="flex:1"></span>';box.lastChild.textContent=m.role==='teacher'?'老師，不記錄操作':m.code==='匿名'?'未同意記錄，只計入不具名的次數':'代碼 '+m.code+'，操作會記錄';document.querySelector('aside').prepend(box);
 }
 </script>
 </body></html>
