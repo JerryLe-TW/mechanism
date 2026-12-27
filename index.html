@@ -22,7 +22,7 @@ $('f').onsubmit=async e=>{e.preventDefault();const id=$('id').value.trim();if(!i
  $('msg').textContent='';$('id').value='';$('ag').checked=false;
  try{sessionStorage.setItem('mech',JSON.stringify({t:j.t,role:j.role,code:j.code,s:Math.random().toString(36).slice(2,8),start:Date.now(),seq:0,n:{},q:[]}))}catch{$('msg').textContent='瀏覽器不允許儲存登入狀態，請關閉無痕模式再試';return}
  const to=/^#(20[1-9])$/.exec(location.hash);if(to){history.replaceState(null,'','index.html');location.href=to[1]+'.html'}else show()};
-$('out').onclick=()=>{const m=get();if(m?.role==='student'&&m.q.length)fetch(URL_,{method:'POST',credentials:'omit',keepalive:true,body:JSON.stringify({a:'log',t:m.t,s:m.s,e:m.q.slice(0,300)})}).catch(()=>{});sessionStorage.removeItem('mech');show()};
+$('out').onclick=()=>{const m=get();if(m?.q?.length)fetch(URL_,{method:'POST',credentials:'omit',keepalive:true,body:JSON.stringify({a:'log',t:m.t,s:m.s,e:m.q.slice(0,300)})}).catch(()=>{});sessionStorage.removeItem('mech');show()};
 addEventListener('pageshow',show);show();
 }
 </script></body></html>

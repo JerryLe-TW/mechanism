@@ -1915,12 +1915,12 @@ mech({name:'歐丹軸機構',reach:460,center:[110,130,-60],capSize:460,hatch:5,
 // 操作歷程:只有 site.py 做的網站版會帶。登入資料由 index.html 放在 sessionStorage 的 mech(只有代碼,沒有學號)
 {
 const Q=document.title.slice(0,3),K='mech',$=i=>document.getElementById(i),get=()=>{try{return JSON.parse(sessionStorage.getItem(K))}catch{return null}},put=m=>{try{sessionStorage.setItem(K,JSON.stringify(m))}catch{}};
-const off=()=>get()?.role!=='student',dev=matchMedia('(pointer:coarse)').matches?(Math.min(screen.width,screen.height)<600?'手機':'平板'):'電腦';
+const dev=matchMedia('(pointer:coarse)').matches?(Math.min(screen.width,screen.height)<600?'手機':'平板'):'電腦';
 const tab=()=>document.querySelector('#view [aria-pressed=true]')?.textContent||'動作原理',name=e=>(e.getAttribute('aria-label')||e.textContent).trim();
 // 一筆=[時間,順序,經過秒數,題號,分頁,動作,內容,細節,答對,用時秒,第幾次];nth 為 true 時計算同一內容第幾次
-function add(act,what='',o={}){const m=get();if(!m||m.role!=='student')return;const now=Date.now();let n='';if(o.nth){const k=Q+act+what;n=m.n[k]=(m.n[k]||0)+1}m.seq++;m.q.push([now,m.seq,Math.round((now-m.start)/100)/10,Q,o.tab||tab(),act,what,o.d??'',o.ok??null,o.s??'',n]);if(m.q.length>1500)m.q.splice(0,m.q.length-1500);put(m)}
+function add(act,what='',o={}){const m=get();if(!m)return;const now=Date.now();let n='';if(o.nth){const k=Q+act+what;n=m.n[k]=(m.n[k]||0)+1}m.seq++;m.q.push([now,m.seq,Math.round((now-m.start)/100)/10,Q,o.tab||tab(),act,what,o.d??'',o.ok??null,o.s??'',n]);if(m.q.length>1500)m.q.splice(0,m.q.length-1500);put(m)}
 let busy=false;
-async function send(last){const m=get();if(!m||m.role!=='student'||!m.q.length||(busy&&!last))return;const e=m.q.splice(0,200);put(m);busy=true;const back=()=>{const x=get();if(x&&x.s===m.s){x.q=e.concat(x.q);put(x)}};
+async function send(last){const m=get();if(!m||!m.q.length||(busy&&!last))return;const e=m.q.splice(0,200);put(m);busy=true;const back=()=>{const x=get();if(x&&x.s===m.s){x.q=e.concat(x.q);put(x)}};
  try{const r=await fetch(window.STAT,{method:'POST',credentials:'omit',keepalive:!!last,body:JSON.stringify({a:'log',t:m.t,s:m.s,dev,e})});const j=await r.json();if(j.busy)back()}catch{if(!last)back()}busy=false}
 let t0=0;const quiz=$('quiz');new IntersectionObserver(x=>{if(x[0].isIntersecting&&!t0)t0=Date.now()},{threshold:.4}).observe(quiz);
 document.addEventListener('click',ev=>{if(!ev.isTrusted)return;const b=ev.target.closest?.('button');if(!b)return;const was=tab(),l=name(b),A=(a,w,o)=>add(a,w,{tab:was,...o});
@@ -1938,7 +1938,7 @@ st.addEventListener('wheel',e=>{if(!e.isTrusted)return;if(!wn){wn=Date.now();wv=
 add('開啟',document.title.slice(5),{nth:true});let gone=false;const leave=()=>{if(gone)return;gone=true;add('離開畫面');send(true)},back=()=>{if(gone){gone=false;add('回到畫面')}};
 document.addEventListener('visibilitychange',()=>document.hidden?leave():back());addEventListener('pagehide',leave);addEventListener('pageshow',e=>{if(e.persisted){if(!get())location.reload();else back()}});
 const tick=()=>{send();setTimeout(tick,25000+Math.random()*10000)};setTimeout(tick,4000+Math.random()*6000);
-const m=get(),box=document.createElement('div');box.className='row';box.style.alignItems='center';box.innerHTML='<a href="index.html" style="color:inherit">回題目選單</a><span class="mut" style="flex:1"></span>';box.lastChild.textContent=m.role==='teacher'?'老師，不記錄操作':m.code==='匿名'?'未同意記錄，只計入不具名的次數':'代碼 '+m.code+'，操作會記錄';document.querySelector('aside').prepend(box);
+const m=get(),box=document.createElement('div');box.className='row';box.style.alignItems='center';box.innerHTML='<a href="index.html" style="color:inherit">回題目選單</a><span class="mut" style="flex:1"></span>';box.lastChild.textContent=m.role==='teacher'?'老師，操作會記錄':m.code==='匿名'?'未同意記錄，只計入不具名的次數':'代碼 '+m.code+'，操作會記錄';document.querySelector('aside').prepend(box);
 }
 </script>
 </body></html>
